@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <link rel="stylesheet" href="edit-profile.css">
+</head>
+<body>
+
+<div class="edit-container">
+    <h2>Edit Profile</h2>
+
+    <form id="editForm">
+        <label>Name:</label>
+        <input type="text" id="nameInput" required>
+
+        <label>Email:</label>
+        <input type="email" id="emailInput" required>
+
+        <label>Address:</label>
+        <input type="text" id="addressInput" required>
+
+        <label>Contact Number:</label>
+        <input type="text" id="contactInput" required>
+
+        <button type="submit" class="save-btn">Save Changes</button>
+        <a href="profile.html" class="cancel-btn">Cancel</a>
+    </form>
+</div>
+
+<script>
+    
+    document.getElementById("nameInput").value = localStorage.getItem("name") || "";
+    document.getElementById("emailInput").value = localStorage.getItem("email") || "";
+    document.getElementById("addressInput").value = localStorage.getItem("address") || "";
+    document.getElementById("contactInput").value = localStorage.getItem("contact") || "";
+
+
+    
+
+    
+    document.getElementById("editForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        localStorage.setItem("name", document.getElementById("nameInput").value);
+        localStorage.setItem("email", document.getElementById("emailInput").value);
+        localStorage.setItem("address", document.getElementById("addressInput").value);
+        localStorage.setItem("contact", document.getElementById("contact").value);
+
+        alert("Profile updated successfully!");
+        window.location.href = "profile.html"; 
+    });
+</script>
+
+</body>
+</html>

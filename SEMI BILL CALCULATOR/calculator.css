@@ -1,0 +1,65 @@
+body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+
+    background-image: url("nana.png"); 
+    background-size: cover;        
+    background-position: center;   
+    background-repeat: no-repeat;  
+    background-attachment: fixed;  
+}
+
+.navbar {
+    background: #025367;
+    padding: 15px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 20px;
+}
+.navbar a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+}
+.navbar a:hover {
+    color: #1abc9c;
+}
+
+h2 {
+    text-align: center;
+    margin-top: 40px;
+    color: #feffff;
+}
+
+form {
+    background: #54acf3;
+    max-width: 300px;
+    margin: 40px auto;
+    padding: 30px 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(44,62,80,0.1);
+}
+
+label {
+    font-weight: bold;
+}
+
+input {
+    width: 95%;
+    padding: 8px;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #2980b9;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+button:hover {
+    background: #3498db;
+}

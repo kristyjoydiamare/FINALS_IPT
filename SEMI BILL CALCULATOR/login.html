@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+<div class="login-bg">
+    <div class="login-box">
+        <h2>LOG IN</h2>
+
+        <label>Email:</label>
+        <input type="email" id="email" class="input-box">
+
+        <label>Password:</label>
+        <input type="password" id="password" class="input-box">
+
+        <button id="loginBtn">Login</button>
+
+        <p class="register-text">Don’t have an account?</p>
+
+        <button onclick="window.location.href='register.html'">Register</button>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script> 
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    await redirectIfAuthenticated();
+});
+
+document.getElementById("loginBtn").addEventListener("click", handleLogin);
+
+async function handleLogin() {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        alert("Please fill in all fields!");
+        return;
+    }
+
+    const submitBtn = document.getElementById("loginBtn");
+    const originalText = submitBtn.innerText;
+    submitBtn.innerText = "Logging in...";
+    submitBtn.disabled = true;
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password,
+        });
+
+        if (error) {
+            alert("Login failed: " + error.message);
+            submitBtn.innerText = originalText;
+            submitBtn.disabled = false;
+            return;
+        }
+
+        alert("Login successful!");
+        window.location.href = "dashboard.html";
+
+    } catch (error) {
+        alert("An error occurred: " + error.message);
+        submitBtn.innerText = originalText;
+        submitBtn.disabled = false;
+    }
+}
+
+async function redirectIfAuthenticated() {
+    const { data } = await supabaseClient.auth.getSession();
+    if (data.session) {
+        window.location.href = "dashboard.html";
+    }
+}
+</script>
+
+</body>
+</html>

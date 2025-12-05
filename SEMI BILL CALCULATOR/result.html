@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bill Result</title>
+<link rel="stylesheet" href="result.css">
+
+<!-- Supabase CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<div class="navbar">
+    <a href="dashboard.html">Home</a>
+    <a href="profile.html">Profile</a>
+    <a href="calculator.html">Calculator</a>
+    <a href="result.html">Result</a>
+</div>
+
+<div id="box">
+    <h2>Electric Bill Result</h2>
+
+    <button class="delete-btn" onclick="deleteHistory()">Delete History</button>
+
+    <table id="myTable">
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Consumption (kWh)</th>
+                <th>Cost per kWh</th>
+                <th>Total (₱)</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const session = await initAuth(); // check auth
+    if (session) {
+        await loadCalculations();
+    }
+});
+
+async function loadCalculations() {
+    const user = await getCurrentUser();
+    if (!user) return;
+
+    try {
+        const { data, error } = await supabaseClient
+            .from('calculations')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            console.error('Error loading calculations:', error);
+            alert('Error loading calculations: ' + error.message);
+            return;
+        }
+
+        const tbody = document.querySelector("#myTable tbody");
+        tbody.innerHTML = ''; // clear existing rows
+
+        if (data && data.length > 0) {
+            data.forEach(calc => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = calc.month;
+                row.insertCell(1).innerText = parseFloat(calc.power_consumption).toFixed(2);
+                row.insertCell(2).innerText = "₱ " + parseFloat(calc.cost_per_kwh).toFixed(2);
+                row.insertCell(3).innerText = "₱ " + parseFloat(calc.result).toFixed(2);
+            });
+        } else {
+            const row = tbody.insertRow();
+            const cell = row.insertCell(0);
+            cell.colSpan = 4;
+            cell.innerHTML = 'No calculations yet. <a href="calculator.html">Calculate your first bill</a>';
+            cell.style.textAlign = 'center';
+        }
+
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error loading calculations: ' + error.message);
+    }
+}
+
+// Delete history function
+async function deleteHistory() {
+    if (!confirm("Are you sure you want to delete all history?")) return;
+
+    const user = await getCurrentUser();
+    if (!user) return;
+
+    try {
+        const { error } = await supabaseClient
+            .from('calculations')
+            .delete()
+            .eq('user_id', user.id);
+
+        if (error) {
+            console.error('Error deleting history:', error);
+            alert('Error deleting history: ' + error.message);
+            return;
+        }
+
+        document.querySelector("#myTable tbody").innerHTML = '';
+        alert('History deleted successfully.');
+    } catch (err) {
+        console.error(err);
+        alert('Error deleting history: ' + err.message);
+    }
+}
+
+async function handleLogout() {
+    const success = await signOut();
+    if (success) {
+        window.location.href = 'login.html';
+    } else {
+        alert('Error logging out. Please try again.');
+    }
+}
+</script>
+
+</body>
+</html>

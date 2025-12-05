@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="register.css">
+    <title>Register</title>
+</head>
+
+<body>
+
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="register.html">Register</a></li>
+        <li><a href="login.html">Login</a></li>
+    </ul>
+
+    <div class="loginform">
+        <h2>Create Account</h2>
+        <form onsubmit="event.preventDefault(); handleRegister();">
+            <label for="reg_name">Full Name</label>
+            <input type="text" id="reg_name" name="reg_name" placeholder="Your full name" required>
+
+            <label for="reg_email">Email</label>
+            <input type="email" id="reg_email" name="reg_email" placeholder="Your email" required>
+
+            <label for="reg_address">Address</label>
+            <input type="text" id="reg_address" name="reg_address" placeholder="Your address" required>
+
+            <label for="reg_contact">Contact Number</label>
+            <input type="text" id="reg_contact" name="reg_contact" placeholder="Your contact number" required>
+
+            <label for="reg_password">Password</label>
+            <input type="password" id="reg_password" name="reg_password" placeholder="Enter password" required>
+
+            <label for="reg_confirm_password">Confirm Password</label>
+            <input type="password" id="reg_confirm_password" name="reg_confirm_password" placeholder="Confirm password" required>
+
+            <input type="submit" value="Register">
+        </form>
+
+        <p class="form-footer">Already have an account? <a href="login.html">Login here</a></p>
+    </div>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        await redirectIfAuthenticated();
+    });
+
+    async function handleRegister() {
+        const name = document.getElementById("reg_name").value;
+        const email = document.getElementById("reg_email").value;
+        const address = document.getElementById("reg_address").value;
+        const phone = document.getElementById("reg_phone").value;
+        const password = document.getElementById("reg_password").value;
+        const confirmPassword = document.getElementById("reg_confirm_password").value;
+
+        if (!name || !email || !address || !contact || !password || !confirmPassword) {
+            alert("Please fill in all fields!");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            alert("Passwords do not match!");
+            return;
+        }
+
+        if (password.length < 6) {
+            alert("Password must be at least 6 characters long!");
+            return;
+        }
+
+        const submitBtn = document.querySelector('input[type="submit"]');
+        const originalValue = submitBtn.value;
+        submitBtn.value = "Registering...";
+        submitBtn.disabled = true;
+
+        try {
+            const { data, error } = await supabaseClient.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: {
+                        full_name: name,
+                        address: address,
+                        phone: phone
+                    }
+                }
+            });
+
+            if (error) {
+                alert("Registration failed: " + error.message);
+                submitBtn.value = originalValue;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            alert("Registration successful! Please check your email and verify.");
+            window.location.href = "login.html";
+
+        } catch (error) {
+            alert("An error occurred: " + error.message);
+            submitBtn.value = originalValue;
+            submitBtn.disabled = false;
+        }
+    }
+
+    async function redirectIfAuthenticated() {
+        const session = await checkAuth();
+        if (session) {
+            window.location.href = "dashboard.html";
+        }
+    }
+</script>
+
+</body>
+</html>
